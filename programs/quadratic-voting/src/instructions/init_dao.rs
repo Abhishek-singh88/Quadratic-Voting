@@ -1,16 +1,17 @@
-use anchor_lang::prelaude::*;
+use anchor_lang::prelude::*;
+use crate::state::Dao;
 
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct InitDao<'info>{
     #[account(mut)]
-    pub creator: Singer<'info>
+    pub creator: Signer<'info>,
 
     #[account(
         init,
         payer = creator,
         space = 8 + Dao::INIT_SPACE,
-        sseds = [b"dao", creator.key().as_ref(), name.as_bytes()],
+        seeds = [b"dao", creator.key().as_ref(), name.as_bytes()],
         bump
     )]
     pub dao_account: Account<'info,Dao>,
@@ -25,7 +26,7 @@ pub fn init_dao(ctx: Context<InitDao>, name: String) -> Result<()>{
         authority: ctx.accounts.creator.key(),
         proposal_count: 0,
         bump: ctx.bumps.dao_account,
-    })
+    });
 
-    OK(())
+    Ok(())
 }

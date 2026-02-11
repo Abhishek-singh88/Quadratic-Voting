@@ -1,4 +1,4 @@
-use anchor_lang::prelaude::*;
+use anchor_lang::prelude::*;
 use crate::state::{Dao, Proposal, Vote};
 
 #[derive(Accounts)]
@@ -36,12 +36,17 @@ pub fn cast_vote(ctx: Context<CastVote>, vote_type: u8) -> Result<()>{
     let voting_credits = (ctx.accounts.creator_token_account.amount as f64).sqrt() as u64;
 
     vote_account.set_inner(Vote {
-        voter: ctx.accounts.voter.key(),
+        authority: ctx.accounts.voter.key(),
         vote_type,
         vote_credits: voting_credits,
         bump: ctx.bumps.vote_account,
     });
 
-    OK(())
-}
+    if vote_type == 1 {
+        proposal_account.yes_vote_count += voting_credits;
+    } else {
+        proposal_account.no_vote_count += voting_credits;
+    }
 
+    Ok(())
+}

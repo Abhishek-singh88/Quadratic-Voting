@@ -1,10 +1,10 @@
-use anchor_lang::prelaude::*;
+use anchor_lang::prelude::*;
 use crate::state::{Dao, Proposal};
 
 #[derive(Accounts)]
 pub struct InitProposalContext<'info>{
     #[account(mut)]
-    pub creator: Signer<'info>
+    pub creator: Signer<'info>,
 
     #[account(mut)]
     pub dao_account: Account<'info,Dao>,
@@ -26,14 +26,14 @@ pub fn init_proposal(ctx: Context<InitProposalContext>, metadata: String) -> Res
     let proposal = &mut ctx.accounts.proposal;
     let dao_account = &mut ctx.accounts.dao_account;
     dao_account.proposal_count += 1;
-    dao_account.set_inner(Proposal{
+    proposal.set_inner(Proposal{
         authority: ctx.accounts.creator.key(),
         metadata,
         yes_vote_count: 0,
         no_vote_count: 0,
         bump: ctx.bumps.proposal,
-    })
+    });
 
 
-    OK(())
+    Ok(())
 }
