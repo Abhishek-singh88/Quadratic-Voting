@@ -8,6 +8,7 @@ pub struct CastVote<'info> {
     pub voter: Signer<'info>,
 
     pub dao: Account<'info, Dao>,
+    #[account(mut)]
     pub proposal: Account<'info, Proposal>,
 
     #[account(
